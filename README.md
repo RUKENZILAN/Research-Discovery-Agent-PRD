@@ -5,6 +5,8 @@
 ---
 
 <a name="-türkçe"></a>
+Link: https://researchdiscoveryagentprd.vercel.app/
+
 ## 🇹🇷 Türkçe
 
 Ham kullanıcı geri bildirimlerini, destek kayıtlarını ve rakip notlarını okuyup kök sorunları kümeleyen, önceliklendiren ve **Ürün Gereksinim Belgesi (PRD)** taslağına dönüştüren tek dosyalık bir web uygulaması.
