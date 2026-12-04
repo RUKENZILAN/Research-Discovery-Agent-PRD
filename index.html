@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Araştırma ve Keşif Ajanı → PRD</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#1d1c1a;--muted:#6b6962;--line:#e3e0d8;--accent:#3b5bdb;--accent-fg:#fff;--bad:#c92a2a;--ok:#2b8a3e;--warn:#e67700;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151618;--card:#1e2024;--fg:#ecebe7;--muted:#9a9890;--line:#2e3036;--accent:#748ffc;--accent-fg:#10131f;--bad:#ff8787;--ok:#69db7c;--warn:#ffa94d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151618;--card:#1e2024;--fg:#ecebe7;--muted:#9a9890;--line:#2e3036;--accent:#748ffc;--accent-fg:#10131f;--bad:#ff8787;--ok:#69db7c;--warn:#ffa94d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lang{display:flex;gap:0;flex-shrink:0}.lang button{padding:6px 12px;border-radius:0}.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}.lang button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:10px;font:inherit;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select,input[type=text]{font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 12px}
+button{cursor:pointer}button.p{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+input[type=text]{flex:1;min-width:180px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.P0{color:var(--bad);border-color:var(--bad)}.P1{color:var(--warn);border-color:var(--warn)}.P2{color:var(--ok);border-color:var(--ok)}
+.th h3{margin:0 0 6px;font-size:16px}.q{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0;color:var(--muted);font-size:13.5px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--accent)}
+.bl{display:grid;grid-template-columns:minmax(90px,200px) 1fr 50px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.muted{color:var(--muted);font-size:13px}.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1 data-i="h1"></h1><p class="sub" data-i="sub"></p></div>
+<div class="lang"><button data-l="tr">TR</button><button data-l="en">EN</button></div></div>
+
+<div class="card">
+<h2 data-i="s1"></h2>
+<textarea id="raw"></textarea>
+<div class="row">
+<select id="src"><option value="feedback" data-i="oF"></option><option value="support" data-i="oS"></option><option value="competitor" data-i="oC"></option></select>
+<input type="file" id="file" accept=".txt,.csv" style="max-width:220px">
+<button id="demo" data-i="demo"></button>
+<button class="p" id="run" data-i="run"></button>
+</div>
+<p class="muted" style="margin:8px 0 0" data-i="hint"></p>
+</div>
+
+<div id="out" class="hide">
+<div class="kpis" id="kpis"></div>
+<div class="tabs" id="tabs"></div>
+<div id="v-themes"></div><div id="v-prio" class="hide"></div><div id="v-prd" class="hide"></div>
+<div id="v-qa" class="hide"></div>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SW=new Set('ve veya ile bir bu şu da de ki mi mı mu mü için gibi çok daha en ama fakat ben biz siz sen var yok olarak olan olsa kadar sonra önce her bazen şey nasıl neden çünkü ise ya bence artık hala hâlâ bile sadece şimdi bunu şunu onu bunun kendi oluyor oldu olur the and for with that this have not but are was you your our they from can just very also its it is to of in on at be as we my me when what why how all any more much than then them these those there their been has had does did get got keep every even still into out about would could should'.split(' '));
+const CATS={
+ bug:/hata|çök|çalışmı|bozuk|açılmı|donu|kayb|yüklenmi|kaydetmi|senkron|giriş yap|crash|error|\bbug|broken|fail|freez|froze|doesn't work|not working|can't (log|sign)|lost|sync issue/,
+ perf:/yavaş|gecik|geç aç|bekle|takıl|\blag|slow|latency|takes (forever|too long)|loading time|wait/,
+ price:/pahal|fiyat|ücret|abonelik|zam\b|ödeme|expens|pricey|price|pricing|subscription|billing|too much/,
+ ux:/karışık|karmaşık|zor|anlaş|bulam|arayüz|kafa|confus|hard to|difficult|can't find|cannot find|unclear|complicated|clunky|not intuitive/,
+ feature:/keşke|olsa|ekle|istiyor|lazım|olmalı|talep|entegrasyon|destek|özellik|wish|would be nice|please add|\bneed|integration|support for|feature request|should have|missing|should be added/};
+const NEG=/hata|çök|yavaş|kötü|berbat|sinir|rezalet|kayb|bozuk|çalışmı|zor|karışık|pahal|bıktım|memnun değil|şikayet|geç|açılmı|donu|iptal|bırak|yetersiz|crash|error|slow|bad|terrible|awful|annoying|broken|fail|hate|frustrat|expensive|confusing|cancel|lost|useless|worse|disappoint|laggy|freez/;
+const POS=/harika|süper|güzel|memnun|mükemmel|seviyorum|kolay|hızlı|teşekkür|işe yarıyor|great|love|awesome|excellent|happy|easy|fast|thanks|helpful|amazing|perfect/;
+const CHURN=/iptal|bırak|vazgeç|geçiyorum|geçtim|alternatif|cancel|switch|leaving|alternative|churn|moving to|notion|jira|trello|asana|clickup/;
+const EFF={bug:2,perf:3,price:2,ux:3,feature:5};
+const D={
+tr:{title:'Araştırma ve Keşif Ajanı → PRD',h1:'🔎 Araştırma ve Keşif Ajanı',sub:'Ham geri bildirim, destek kaydı ve rakip notlarını okur; kök sorunları kümeler, önceliklendirir ve PRD üretir. Tüm analiz tarayıcınızda çalışır, veri dışarı gitmez.',s1:'1 · Veri kaynağı',
+ ph:'Her satır bir kayıt. İsteğe bağlı etiket: [destek] [rakip] [geri bildirim]\nÖrn: [destek] Uygulama dosya yüklerken çöküyor',oF:'geri bildirim',oS:'destek',oC:'rakip',demo:'Örnek veri',run:'Ajanı çalıştır',
+ hint:'Etiketsiz satırlar yukarıdaki kaynak türü olarak sayılır. CSV’de en uzun metinli sütun otomatik seçilir.',
+ kRec:'Kayıt',kTheme:'Tema',kNeg:'Olumsuz',kChurn:'Kayıp/rakip sinyali',tabs:['Temalar','Öncelik','PRD','Soru-Cevap'],
+ srcN:{feedback:'geri bildirim',support:'destek',competitor:'rakip'},
+ CN:{bug:'Hata',perf:'Performans',price:'Fiyat',ux:'Kullanılabilirlik',feature:'Özellik talebi'},
+ rec:(n,p)=>`${n} kayıt (%${p})`,churnSig:n=>`${n} kayıp/rakip sinyali`,sentL:'Duygu',neg:'olumsuz',pos:'olumlu',mix:'karışık',srcL:'Kaynak',misc:'Uzun kuyruk (tekil sinyaller)',
+ prioT:'RICE puanı (Erişim × Etki × Güven ÷ Efor)',prioN:'Erişim: temanın kayıt payı · Etki: olumsuz duygu, kayıp sinyali ve hata ağırlığı (1–3,5) · Güven: kanıt sayısı · Efor: kategori başına varsayılan (hata 2, performans 3, UX 3, özellik 5). Tahminî puanlardır; ekip efor tahminiyle güncellenmelidir.',
+ copy:'PRD’yi kopyala',copied:'Kopyalandı ✓',sel:'Metin seçildi; Ctrl/⌘+C ile kopyalayın',
+ qaT:'Veriye soru sor (RAG)',qaD:'Soru, TF-IDF ile en ilgili kayıtları getirir; yanıt yalnızca bu kanıtlara dayanır.',qaP:'Örn: Kullanıcılar yükleme konusunda ne diyor?',qaB:'Ara',none:'Eşleşen kayıt bulunamadı; farklı sözcükler deneyin.',
+ qaS:(n,top,ng,ch)=>`<b>Özet:</b> En alakalı ${n} kayıt çoğunlukla “${top}” temasına ait. ${ng} kayıt olumsuz, ${ch} kayıt kayıp/rakip sinyali taşıyor.`,sim:'benzerlik',alert:'Analiz için en az 3 kayıt gerekli (her satır bir kayıt).',
+ GOAL:{bug:'Hata oranını azaltmak ve güvenilirliği artırmak',perf:'Yanıt sürelerini kullanıcı beklentisinin altına indirmek',price:'Fiyat algısını ve plan uyumunu iyileştirmek',ux:'Görev tamamlama oranını ve keşfedilebilirliği artırmak',feature:'Talep edilen yeteneği güvenle sunmak'},
+ AC:{bug:['Raporlanan senaryolar tekrar üretilemez hale gelir','Regresyon testi CI hattına eklenir','Hata izleme panosunda oran haftalık raporlanır'],perf:['P95 yanıt süresi hedef eşiğin altına iner','Performans bütçesi CI’da denetlenir','Yavaşlık şikâyetleri 30 gün içinde azalır'],price:['Plan karşılaştırması net ve şeffaf sunulur','İptal nedeni olarak fiyat anketi toplanır','Fiyat deneyleri kontrollü şekilde yapılır'],ux:['Kullanıcı testlerinde görev başarı oranı ≥ %85','İlgili akışta adım sayısı azalır','Boş durum ve ipuçları eklenir'],feature:['Kapsam ve kullanım senaryoları tasarım ile doğrulanır','Özellik bayrağı arkasında kademeli açılır','Benimsenme metriği tanımlanır ve izlenir']},
+ p:{title:'Ürün Gereksinim Belgesi (PRD) — Taslak',meta:d=>`Tarih: ${d} · Üretici: Araştırma ve Keşif Ajanı`,h1:'1. Özet',
+  sum:(N,s,T,np,ch)=>`${N} kayıt analiz edildi (${s}). ${T} ana tema bulundu; kayıtların %${np}’i olumsuz, ${ch} kayıtta kayıp veya rakip sinyali var.`,
+  h2:'2. Problem ifadeleri',cnt:(n,r,rice)=>`${n} kayıt (%${r}), RICE ${rice}.`,ev:'Kanıt',h3:'3. Hedefler',h4:'4. Kapsam',in:'Kapsam içi (P0):',next:'Sonraki (P1):',out:'Kapsam dışı:',outT:'P2 temalar ve tekil sinyaller (izleme listesinde).',
+  h5:'5. Gereksinimler',story:l=>`Kullanıcı hikâyesi: Kullanıcı olarak “${l}” ile ilgili yaşadığım sorunun çözülmesini istiyorum; böylece işimi kesintisiz sürdürebilirim.`,ac:'Kabul kriterleri:',
+  h6:'6. Başarı metrikleri',met:(a,b,ch)=>['İlgili temalardaki yeni destek kaydı sayısı: 30 günde %40 azalma',`Olumsuz geri bildirim oranı: mevcut %${a} → hedef %${b}`,`Kayıp/rakip sinyali içeren kayıtlar: ${ch} → yarıya`],
+  h7:'7. Riskler ve varsayımlar',risks:['Örneklem küçük veya tek kanallıysa temalar yanıltıcı olabilir.','Efor puanları kategori varsayılanıdır; mühendislik tahmini gerekir.','Kümeleme sözcük benzerliğine dayanır; anlamsal örtüşmeler elle doğrulanmalıdır.'],
+  h8:'8. Açık sorular',qs:['P0 temalar hangi kullanıcı segmentlerini etkiliyor?','Rakip sinyalleri hangi özelliklere işaret ediyor?','Hangi tema için nicel (telemetri) doğrulama mevcut?']},
+ sample:`[destek] Dosya yüklerken uygulama çöküyor, üçüncü kez oldu
+[destek] 50 MB üzerindeki dosya yüklemesi hata veriyor ve işlem kayboluyor
+[geri bildirim] Yükleme sırasında ilerleme çubuğu donuyor, çalışıp çalışmadığını anlamıyorum
+[destek] Mobilde dosya yükleme çalışmıyor, hata mesajı da yok
+[geri bildirim] Uygulama çok yavaş açılıyor, dashboard yüklenmesi 10 saniye sürüyor
+[geri bildirim] Raporlar sayfası gecikmeli yükleniyor, her seferinde bekliyorum
+[destek] Büyük projelerde arayüz takılıyor ve çok yavaş
+[geri bildirim] Ayarlar menüsü çok karışık, bildirim ayarını bulamıyorum
+[geri bildirim] Arayüz karmaşık, yeni üyeler için görevleri nerede oluşturacağını anlamak zor
+[destek] Bildirim tercihlerini nerede değiştireceğimi bulamıyorum
+[geri bildirim] Keşke Slack entegrasyonu olsa, ekip bildirimlerini oradan alırdık
+[destek] Slack ve Teams entegrasyonu istiyoruz, çok talep var ekipte
+[geri bildirim] Takvim entegrasyonu eklenmeli, Google Takvim desteği lazım
+[rakip] Notion’da şablon galerisi var ve çok kolay, bizde yok
+[rakip] Trello’nun otomasyon kuralları bizden çok daha iyi, ekibim oraya geçmeyi düşünüyor
+[geri bildirim] Fiyat çok pahalı, küçük ekipler için uygun bir plan yok
+[destek] Abonelik ücretine zam geldi, iptal etmeyi düşünüyorum
+[geri bildirim] Aylık plan çok pahalı kalıyor, rakipler daha ucuz ve alternatif arıyorum
+[geri bildirim] Arayüz güzel ve görev takibi harika, teşekkürler
+[destek] Giriş yapamıyorum, şifre sıfırlama e-postası gelmiyor
+[geri bildirim] Mobil uygulamada senkron hatası var, değişikliklerim kayboldu
+[rakip] Jira’da zaman çizelgesi görünümü çok iyi, bizde eksik
+[geri bildirim] Otomasyon kuralları olsa tekrarlayan işleri azaltırdık
+[destek] Dosya yüklerken hata alıyorum, destek ekibi de geç yanıt veriyor`},
+en:{title:'Research & Discovery Agent → PRD',h1:'🔎 Research & Discovery Agent',sub:'Reads raw feedback, support tickets and competitor notes; clusters root problems, prioritizes them and drafts a PRD. All analysis runs in your browser — no data leaves it.',s1:'1 · Data source',
+ ph:'One record per line. Optional tag: [support] [competitor] [feedback]\ne.g. [support] The app crashes when I upload a file',oF:'feedback',oS:'support',oC:'competitor',demo:'Sample data',run:'Run agent',
+ hint:'Untagged lines use the source type selected above. For CSV, the column with the longest text is picked automatically.',
+ kRec:'Records',kTheme:'Themes',kNeg:'Negative',kChurn:'Churn/competitor signals',tabs:['Themes','Priority','PRD','Q&A'],
+ srcN:{feedback:'feedback',support:'support',competitor:'competitor'},
+ CN:{bug:'Bug',perf:'Performance',price:'Pricing',ux:'Usability',feature:'Feature request'},
+ rec:(n,p)=>`${n} records (${p}%)`,churnSig:n=>`${n} churn/competitor signals`,sentL:'Sentiment',neg:'negative',pos:'positive',mix:'mixed',srcL:'Source',misc:'Long tail (isolated signals)',
+ prioT:'RICE score (Reach × Impact × Confidence ÷ Effort)',prioN:'Reach: share of records · Impact: negative sentiment, churn signal and bug weight (1–3.5) · Confidence: amount of evidence · Effort: default per category (bug 2, performance 3, UX 3, feature 5). Scores are estimates; update them with your team’s effort estimates.',
+ copy:'Copy PRD',copied:'Copied ✓',sel:'Text selected; press Ctrl/⌘+C to copy',
+ qaT:'Ask your data (RAG)',qaD:'The question is matched to the most relevant records with TF-IDF; the answer relies only on that evidence.',qaP:'e.g. What do users say about uploads?',qaB:'Search',none:'No matching records found; try different words.',
+ qaS:(n,top,ng,ch)=>`<b>Summary:</b> The ${n} most relevant records mostly belong to the “${top}” theme. ${ng} are negative and ${ch} carry churn/competitor signals.`,sim:'similarity',alert:'At least 3 records are required (one per line).',
+ GOAL:{bug:'Reduce error rates and improve reliability',perf:'Bring response times below user expectations',price:'Improve price perception and plan fit',ux:'Increase task completion and discoverability',feature:'Deliver the requested capability reliably'},
+ AC:{bug:['Reported scenarios can no longer be reproduced','A regression test is added to CI','Error rate is reported weekly on a monitoring dashboard'],perf:['P95 response time drops below the target threshold','Performance budget is enforced in CI','Slowness complaints decline within 30 days'],price:['Plan comparison is clear and transparent','Price as a cancellation reason is collected via survey','Pricing experiments run in a controlled way'],ux:['Task success rate ≥ 85% in usability tests','Number of steps in the flow is reduced','Empty states and hints are added'],feature:['Scope and use cases are validated with design','Rolled out gradually behind a feature flag','Adoption metric is defined and tracked']},
+ p:{title:'Product Requirements Document (PRD) — Draft',meta:d=>`Date: ${d} · Generated by: Research & Discovery Agent`,h1:'1. Summary',
+  sum:(N,s,T,np,ch)=>`${N} records analyzed (${s}). ${T} main themes found; ${np}% of records are negative and ${ch} contain churn or competitor signals.`,
+  h2:'2. Problem statements',cnt:(n,r,rice)=>`${n} records (${r}%), RICE ${rice}.`,ev:'Evidence',h3:'3. Goals',h4:'4. Scope',in:'In scope (P0):',next:'Next (P1):',out:'Out of scope:',outT:'P2 themes and isolated signals (watch list).',
+  h5:'5. Requirements',story:l=>`User story: As a user, I want the problem I face with “${l}” to be resolved so that I can keep working without interruption.`,ac:'Acceptance criteria:',
+  h6:'6. Success metrics',met:(a,b,ch)=>['New support tickets in the related themes: 40% decrease in 30 days',`Negative feedback rate: currently ${a}% → target ${b}%`,`Records with churn/competitor signals: ${ch} → halved`],
+  h7:'7. Risks and assumptions',risks:['Themes may mislead if the sample is small or from a single channel.','Effort scores are category defaults; engineering estimates are needed.','Clustering relies on word similarity; semantic overlaps must be verified manually.'],
+  h8:'8. Open questions',qs:['Which user segments do the P0 themes affect?','Which features do the competitor signals point to?','For which themes is quantitative (telemetry) validation available?']},
+ sample:`[support] The app crashes whenever I upload a file, third time this week
+[support] Uploading files over 50 MB fails with an error and my work is lost
+[feedback] The upload progress bar freezes and I can’t tell if it’s working
+[support] File upload doesn’t work on mobile and there is no error message
+[feedback] The app is very slow to open, the dashboard takes 10 seconds to load
+[feedback] The reports page is laggy, I wait every single time
+[support] The interface is slow and keeps freezing on large projects
+[feedback] The settings menu is confusing, I can’t find notification settings
+[feedback] The UI is complicated, new members find it hard to know where to create tasks
+[support] I can’t find where to change my notification preferences
+[feedback] I wish there was a Slack integration, we would get team alerts there
+[support] We need Slack and Teams integration, the whole team keeps asking
+[feedback] Calendar integration should be added, we need Google Calendar support
+[competitor] Notion has a template gallery and it’s so easy, we don’t have one
+[competitor] Trello’s automation rules are much better than ours, my team is thinking of switching
+[feedback] The price is too expensive and there is no plan for small teams
+[support] The subscription price went up, I’m thinking about cancelling
+[feedback] The monthly plan is too expensive, competitors are cheaper and I’m looking for an alternative
+[feedback] Great interface and task tracking is awesome, thanks
+[support] I can’t log in and the password reset email never arrives
+[feedback] Sync error in the mobile app, my changes were lost
+[competitor] Jira’s timeline view is really good, we are missing it
+[feedback] If we had automation rules we would cut repetitive work
+[support] I get an error when uploading files and the support team is slow to reply`}};
+let LANG=(navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en';
+try{const s=localStorage.getItem('lang');if(s&&D[s])LANG=s}catch(e){}
+const X=()=>D[LANG],lab=t=>t.misc?X().misc:t.label;
+let STATE=null,CUR='themes';
+const stem=w=>w.length>5?w.slice(0,5):w;
+
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!='\r')c+=ch}r.push(c);rows.push(r);return rows}
+function normSrc(s){s=s.toLowerCase();return /rakip|compet/.test(s)?'competitor':/destek|support|ticket/.test(s)?'support':'feedback'}
+function parse(raw,def){return raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{let src=def;const m=l.match(/^\[(.+?)\]\s*/);if(m){src=normSrc(m[1]);l=l.slice(m[0].length)}return{text:l,src}}).filter(x=>x.text.length>8).map((x,i)=>({...x,id:i+1}))}
+
+function analyze(items){
+ const N=items.length,df=new Map(),W={};
+ items.forEach(it=>{it.low=it.text.replace(/’/g,"'").toLocaleLowerCase(/[çğıöşüİ]/i.test(it.text)?'tr':'en');
+  const ws=it.low.replace(/[^a-zçğıöşüâ0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!SW.has(w));
+  it.toks=ws.map(w=>{const s=stem(w);(W[s]=W[s]||{})[w]=(W[s][w]||0)+1;return s});
+  new Set(it.toks).forEach(t=>df.set(t,(df.get(t)||0)+1));
+  let best='feature',bs=0;for(const k of ['bug','perf','price','ux','feature']){const m=it.low.match(new RegExp(CATS[k].source,'g'));if(m&&m.length>bs){bs=m.length;best=k}}
+  it.cat=best;
+  const neg=(it.low.match(new RegExp(NEG.source,'g'))||[]).length,pos=(it.low.match(new RegExp(POS.source,'g'))||[]).length;
+  it.sent=Math.max(-1,Math.min(1,(pos-neg)/2));it.churn=CHURN.test(it.low)||it.src==='competitor'});
+ const idf=t=>Math.log((N+1)/((df.get(t)||0)+1))+1;
+ const mk=toks=>{const m=new Map();toks.forEach(t=>m.set(t,(m.get(t)||0)+1));let n=0;m.forEach((c,t)=>{const w=c*idf(t);m.set(t,w);n+=w*w});n=Math.sqrt(n)||1;m.forEach((w,t)=>m.set(t,w/n));return m};
+ const norm=m=>{let n=0;m.forEach(w=>n+=w*w);return Math.sqrt(n)||1};
+ const dot=(a,b)=>{if(a.size>b.size)[a,b]=[b,a];let s=0;a.forEach((w,t)=>{const x=b.get(t);if(x)s+=w*x});return s};
+ items.forEach(it=>it.v=mk(it.toks));
+ const cl=[];
+ items.forEach(it=>{let bi=-1,bsim=0;cl.forEach((c,i)=>{const s=dot(it.v,c.sum)/norm(c.sum)+(c.items[0].cat===it.cat?.08:0);if(s>bsim){bsim=s;bi=i}});
+  if(bi>=0&&bsim>.24){const c=cl[bi];c.items.push(it);it.v.forEach((w,t)=>c.sum.set(t,(c.sum.get(t)||0)+w))}else cl.push({items:[it],sum:new Map(it.v)})});
+ let main=cl.filter(c=>c.items.length>1),tail=cl.filter(c=>c.items.length===1).map(c=>c.items[0]);
+ if(N<6)main=cl,tail=[];
+ if(tail.length>1||(tail.length&&!main.length)){const sum=new Map();tail.forEach(it=>it.v.forEach((w,t)=>sum.set(t,(sum.get(t)||0)+w)));main.push({items:tail,sum,misc:true})}
+ else if(tail.length===1)main.push({items:tail,sum:tail[0].v,misc:false});
+ const themes=main.map(c=>{
+  const n=c.items.length,top=[...c.sum.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s])=>Object.entries(W[s]).sort((a,b)=>b[1]-a[1])[0][0]);
+  const cc={};c.items.forEach(i=>cc[i.cat]=(cc[i.cat]||0)+1);const cat=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0][0];
+  const sent=c.items.reduce((s,i)=>s+i.sent,0)/n,churn=c.items.filter(i=>i.churn).length;
+  const src={};c.items.forEach(i=>src[i.src]=(src[i.src]||0)+1);
+  const reach=n/N*100,impact=1+(sent<-.3?1:0)+(churn/n>.2?1:0)+(cat==='bug'?.5:0),conf=Math.min(1,.4+n*.1);
+  const rice=Math.round(reach*impact*conf/EFF[cat]*10)/10;
+  return{label:top.join(' · '),n,cat,sent,churn,src,reach,impact,conf,rice,items:c.items,misc:c.misc}
+ }).sort((a,b)=>b.rice-a.rice);
+ themes.forEach((t,i)=>t.pri=t.misc?'P2':i<2?'P0':i<5?'P1':'P2');
+ return{items,themes,N,mk,dot,neg:items.filter(i=>i.sent<0).length,churn:items.filter(i=>i.churn).length}
+}
+
+const quote=t=>t.length>170?t.slice(0,167)+'…':t;
+function renderThemes(S){const x=X();
+ $('#v-themes').innerHTML=S.themes.map((t,i)=>`<div class="card th"><h3>${i+1}. ${esc(lab(t))}</h3>
+ <span class="badge ${t.pri}">${t.pri}</span><span class="badge">${x.CN[t.cat]}</span><span class="badge">${x.rec(t.n,t.reach.toFixed(0))}</span>${t.churn?`<span class="badge" style="color:var(--bad)">${x.churnSig(t.churn)}</span>`:''}<span class="badge">RICE ${t.rice}</span>
+ <div class="muted" style="margin-top:6px">${x.sentL}: ${t.sent<-.2?x.neg:t.sent>.2?x.pos:x.mix} · ${x.srcL}: ${Object.entries(t.src).map(([k,v])=>x.srcN[k]+' '+v).join(', ')}</div>
+ ${t.items.slice(0,3).map(q=>`<div class="q">“${esc(quote(q.text))}” <span class="muted">— #${q.id} ${x.srcN[q.src]}</span></div>`).join('')}</div>`).join('')}
+function renderPrio(S){const x=X(),mx=Math.max(...S.themes.map(t=>t.rice),1);
+ $('#v-prio').innerHTML=`<div class="card"><h2>${x.prioT}</h2>${S.themes.map(t=>`<div class="bl"><span>${esc(lab(t).slice(0,38))}</span><div class="bar"><i style="width:${t.rice/mx*100}%"></i></div><span><span class="badge ${t.pri}">${t.pri}</span></span></div>`).join('')}<p class="muted">${x.prioN}</p></div>`}
+function buildPRD(S){
+ const x=X(),p=x.p,d=new Date().toLocaleDateString(LANG==='tr'?'tr-TR':'en-US'),T=S.themes.filter(t=>!t.misc),P0=T.filter(t=>t.pri==='P0'),P1=T.filter(t=>t.pri==='P1');
+ const src={};S.items.forEach(i=>{const k=x.srcN[i.src];src[k]=(src[k]||0)+1});const np=Math.round(S.neg/S.N*100);
+ let m=`# ${p.title}\n${p.meta(d)}\n\n## ${p.h1}\n${p.sum(S.N,Object.entries(src).map(([k,v])=>k+': '+v).join(', '),T.length,np,S.churn)}\n\n## ${p.h2}\n`;
+ T.slice(0,5).forEach((t,i)=>{m+=`${i+1}. [${t.pri}] ${t.label} — ${x.CN[t.cat]}; ${p.cnt(t.n,t.reach.toFixed(0),t.rice)}\n   ${p.ev}: “${quote(t.items[0].text)}”\n`});
+ m+=`\n## ${p.h3}\n${(P0.length?P0:T.slice(0,2)).map(t=>'- '+x.GOAL[t.cat]+' ('+t.label+')').join('\n')}\n\n## ${p.h4}\n**${p.in}** ${P0.map(t=>t.label).join('; ')||'—'}\n**${p.next}** ${P1.map(t=>t.label).join('; ')||'—'}\n**${p.out}** ${p.outT}\n\n## ${p.h5}\n`;
+ [...P0,...P1].forEach((t,i)=>{m+=`\n### R${i+1} · ${t.label} (${t.pri})\n${p.story(t.label)}\n${p.ac}\n${x.AC[t.cat].map(a=>'- '+a).join('\n')}\n`});
+ m+=`\n## ${p.h6}\n${p.met(np,Math.max(5,np-15),S.churn).map(a=>'- '+a).join('\n')}\n\n## ${p.h7}\n${p.risks.map(a=>'- '+a).join('\n')}\n\n## ${p.h8}\n${p.qs.map(a=>'- '+a).join('\n')}\n`;
+ return m}
+function renderPRD(S){const x=X(),md=buildPRD(S);
+ $('#v-prd').innerHTML=`<div class="card"><div class="row" style="margin:0 0 10px"><button class="p" id="cp">${x.copy}</button><span class="muted" id="cps"></span></div><pre id="prdt">${esc(md)}</pre></div>`;
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(md);$('#cps').textContent=x.copied}catch(e){const r=document.createRange();r.selectNodeContents($('#prdt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cps').textContent=x.sel}}}
+function renderQA(S){const x=X();
+ $('#v-qa').innerHTML=`<div class="card"><h2>${x.qaT}</h2><p class="muted" style="margin-top:0">${x.qaD}</p><div class="row" style="margin:0"><input type="text" id="qi" placeholder="${esc(x.qaP)}"><button class="p" id="qb">${x.qaB}</button></div><div id="qr"></div></div>`;
+ const go=()=>{const q=$('#qi').value.trim();if(!q)return;const toks=q.replace(/’/g,"'").toLocaleLowerCase(/[çğıöşüİ]/i.test(q)?'tr':'en').replace(/[^a-zçğıöşüâ0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!SW.has(w)).map(stem);
+  const qv=S.mk(toks),hits=S.items.map(i=>({i,s:S.dot(qv,i.v)})).filter(h=>h.s>.05).sort((a,b)=>b.s-a.s).slice(0,5);
+  if(!hits.length){$('#qr').innerHTML=`<p class="muted">${x.none}</p>`;return}
+  const cnt={};hits.forEach(h=>{const t=S.themes.find(t=>t.items.includes(h.i)),k=lab(t);cnt[k]=(cnt[k]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  $('#qr').innerHTML=`<p>${x.qaS(hits.length,esc(top[0]),hits.filter(h=>h.i.sent<0).length,hits.filter(h=>h.i.churn).length)}</p>`+hits.map(h=>`<div class="q">“${esc(quote(h.i.text))}” <span class="muted">— #${h.i.id} ${x.srcN[h.i.src]} · ${x.sim} ${h.s.toFixed(2)}</span></div>`).join('')};
+ $('#qb').onclick=go;$('#qi').onkeydown=e=>{if(e.key==='Enter')go()}}
+
+const TABS=['themes','prio','prd','qa'];
+function show(k){CUR=k;TABS.forEach(id=>$('#v-'+id).classList.toggle('hide',id!==k));[...$('#tabs').children].forEach((b,i)=>b.classList.toggle('on',TABS[i]===k))}
+function draw(){const S=STATE,x=X();if(!S)return;
+ $('#kpis').innerHTML=[[S.N,x.kRec],[S.themes.length,x.kTheme],[Math.round(S.neg/S.N*100)+'%',x.kNeg],[S.churn,x.kChurn]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('#tabs').innerHTML=TABS.map((id,i)=>`<button data-k="${id}">${x.tabs[i]}</button>`).join('');
+ [...$('#tabs').children].forEach(b=>b.onclick=()=>show(b.dataset.k));
+ renderThemes(S);renderPrio(S);renderPRD(S);renderQA(S);show(CUR)}
+function run(){
+ const items=parse($('#raw').value,$('#src').value);
+ if(items.length<3){alert(X().alert);return}
+ STATE=analyze(items);CUR='themes';draw();
+ $('#out').classList.remove('hide');$('#out').scrollIntoView({behavior:'smooth'})}
+function applyLang(){const x=X();document.documentElement.lang=LANG;document.title=x.title;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=x[e.dataset.i]);
+ $('#raw').placeholder=x.ph;
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+ draw()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()});
+$('#run').onclick=run;
+$('#demo').onclick=()=>{$('#raw').value=X().sample};
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let t=String(r.result);
+ if(/\.csv$/i.test(f.name)){const rows=parseCSV(t).filter(r=>r.length>1||r[0]);const h=rows.shift()||[];let bc=0,bl=0;h.forEach((_,c)=>{const a=rows.reduce((s,r)=>s+(r[c]||'').length,0)/(rows.length||1);if(a>bl){bl=a;bc=c}});t=rows.map(r=>(r[bc]||'').replace(/\s+/g,' ')).join('\n')}
+ $('#raw').value=t};r.readAsText(f)};
+applyLang();
+</script>
+</body>
+</html>
